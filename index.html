@@ -93,6 +93,30 @@ header p{margin:4px 0 0;font-size:18px;opacity:.95}
 .end h2{font-size:clamp(30px,5vw,44px);margin:12px 0 4px;line-height:1.1}
 .end p{font-size:20px;margin:0 0 20px}
 .end .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.sec h2{font-size:clamp(24px,3.6vw,30px);margin:30px 0 12px;line-height:1.1}
+.q.long h2{font-size:clamp(20px,3.4vw,26px);line-height:1.35}
+.qb{display:inline-grid;place-items:center;min-width:1.3em;padding:0 .15em;border-radius:12px;background:var(--or);color:#fff;line-height:1.25}
+.pm{font-size:clamp(30px,6vw,44px);font-weight:800;text-align:center;line-height:1.55}
+.pm .pq{margin-top:8px;padding-top:8px;border-top:3px dashed var(--line)}
+.pens{width:min(100%,460px);display:grid;gap:16px}
+.pen{height:24px;border-radius:5px 0 0 5px;position:relative;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.pen::after{content:"";position:absolute;right:-20px;top:0;border-left:20px solid #e8c79a;border-top:12px solid transparent;border-bottom:12px solid transparent}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:8px;vertical-align:-3px}
+.queue{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;justify-content:center}
+.queue span{display:grid;justify-items:center}.queue i{font-style:normal;font-size:clamp(34px,8vw,50px);line-height:1.1}
+.queue small{font-size:15px;color:var(--soft)}.queue .flag{font-size:40px;align-self:center}
+.story{display:grid;gap:10px;width:100%}
+.story>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);border-radius:16px;padding:8px 12px}
+.story b{min-width:3.2em;font-size:20px}.story .it{font-size:clamp(24px,5vw,30px)}.story .frame{justify-content:start}
+.more{font-size:28px;font-weight:800;color:var(--or)}
+.kids{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.kids span{display:grid;justify-items:center;background:var(--bg);border-radius:16px;padding:10px 16px;min-width:92px;font-size:20px}
+.kids i{font-style:normal;font-size:40px;line-height:1.2}
+.clock{width:170px;height:170px}
+.clocks{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}.clocks figure{margin:0;text-align:center;font-size:18px}.clocks .clock{width:124px;height:124px}
+.scene{width:min(100%,440px);height:auto;background:var(--bg);border-radius:18px}
+.tiles span.slot{background:var(--bg);border:3px dashed var(--line)}.tiles span.slot.on{background:var(--te);color:#fff;border-style:solid}
+.opt.wig{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.opt.bad{animation:none}.boom{display:none}}
@@ -111,12 +135,13 @@ header p{margin:4px 0 0;font-size:18px;opacity:.95}
       <div class="seg" role="group" aria-label="Mức độ">
         <button id="lv5" aria-pressed="false">Phạm vi 5</button>
         <button id="lv10" aria-pressed="true">Phạm vi 10</button>
+        <button id="lv20" aria-pressed="false">Phạm vi 20</button>
       </div>
-      <button class="chip" id="snd" aria-pressed="true">🔊 Đọc câu hỏi: Bật</button>
+      <button class="chip" id="snd" aria-pressed="true">🔊 Âm thanh: Bật</button>
     </div>
     <button class="mix" id="mix">Chơi trộn tất cả các dạng</button>
-    <div class="grid" id="topics"></div>
-    <p class="tip">Mỗi lượt có 10 câu, đề được tạo ngẫu nhiên nên bé chơi lại không bị trùng. Bé đúng ngay lần đầu được 1 sao; sai thì có gợi ý và được chọn lại.</p>
+    <div id="topics"></div>
+    <p class="tip">Có 23 dạng bài chia theo 6 nhóm, tham khảo 20 dạng toán tư duy lớp 1 của ILA. Mỗi lượt có 10 câu, đề được tạo ngẫu nhiên nên bé chơi lại không bị trùng. Bấm biểu tượng 🔊 cạnh câu hỏi để nghe đọc đề. Bé đúng ngay lần đầu được 1 sao; sai thì có gợi ý và được chọn lại.</p>
   </section>
 
   <section id="play" hidden>
@@ -125,7 +150,7 @@ header p{margin:4px 0 0;font-size:18px;opacity:.95}
       <div class="dots" id="dots"></div>
     </div>
     <div class="q" id="card">
-      <h2><span id="qt"></span><button class="say" id="sayBtn" aria-label="Nghe câu hỏi">🔊</button></h2>
+      <h2><span id="qt"></span><button class="say" id="sayBtn" aria-label="Nghe đọc câu hỏi" title="Bấm để nghe đọc câu hỏi">🔊</button></h2>
       <div class="vis" id="vis"></div>
       <div class="opts" id="opts"></div>
       <div class="fb" id="fb" aria-live="polite"></div>
@@ -161,7 +186,20 @@ const GROUPS=[['con vật',['🐶','🐱','🐰','🐷','🐮','🐸','🐵']],[
 const SETS=[['🔴','🔵','🟡'],['🍎','🍌','🍇'],['⭐','🌙','☀️'],['🐶','🐱','🐰'],['🟥','🟦','🟨'],['🌸','🍀','🍄']];
 const SHAPES={tron:'Hình tròn',vuong:'Hình vuông',tamgiac:'Hình tam giác',chunhat:'Hình chữ nhật'};
 const COLS=['#ff7a45','#17a398','#4d96ff','#ff6f91','#ffb020'];
-const svg=(k,c)=>{const b={tron:'<circle cx="50" cy="50" r="40"/>',vuong:'<rect x="14" y="14" width="72" height="72" rx="4"/>',tamgiac:'<polygon points="50,10 92,88 8,88"/>',chunhat:'<rect x="4" y="26" width="92" height="48" rx="4"/>'}[k];return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="3">${b}</g></svg>`};
+const shapeG=(k,c)=>`<g fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="3">${{tron:'<circle cx="50" cy="50" r="40"/>',vuong:'<rect x="14" y="14" width="72" height="72" rx="4"/>',tamgiac:'<polygon points="50,10 92,88 8,88"/>',chunhat:'<rect x="4" y="26" width="92" height="48" rx="4"/>'}[k]}</g>`;
+const svg=(k,c)=>`<svg viewBox="0 0 100 100" aria-hidden="true">${shapeG(k,c)}</svg>`;
+const QB='<span class="qb">?</span>';
+const NAMES=['Lan','An','Bình','Mai','Nam','Hà','Minh','Linh'];
+const ANIM=[['🐱','Mèo'],['🐶','Chó'],['🐰','Thỏ'],['🐻','Gấu'],['🐷','Heo'],['🐸','Ếch'],['🐵','Khỉ']];
+const ORD=['nhất','hai','ba','tư','năm'];
+const STUFF=[['quyển truyện','📕'],['quả cam','🍊'],['viên bi','🔵'],['cái kẹo','🍬'],['bông hoa','🌸'],['con cá','🐟'],['quả bóng','⚽']];
+const TOYS=[['🚗','ô tô'],['⚽','quả bóng'],['✈️','máy bay'],['🧸','gấu bông'],['🪁','con diều']];
+const PEN=[['#ff4d4d','đỏ'],['#4d96ff','xanh dương'],['#ffc93c','vàng'],['#17a398','xanh lá'],['#9b6cff','tím']];
+const DAY=[['thức dậy',6],['ăn sáng',7],['đi học',8],['ăn trưa',11],['ngủ trưa',12],['tắm',17],['ăn tối',18],['đi ngủ',21]];
+const OBJ=[['⚽','quả bóng','tron'],['🕐','cái đồng hồ','tron'],['🍪','cái bánh quy','tron'],['🎁','hộp quà','vuong'],['🎲','mặt xúc xắc','vuong'],['🍕','miếng pizza','tamgiac'],['⛺','cái lều','tamgiac'],['📱','điện thoại','chunhat'],['🚪','cánh cửa','chunhat'],['📖','quyển sách','chunhat']];
+const clock=h=>{const a=h%12*Math.PI/6,n=Array.from({length:12},(_,i)=>{const b=(i+1)*Math.PI/6;return `<text x="${(50+36*Math.sin(b)).toFixed(1)}" y="${(54-36*Math.cos(b)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#2b2118" font-family="Baloo 2,sans-serif">${i+1}</text>`}).join('');
+ return `<svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#ff7a45" stroke-width="5"/>${n}<line x1="50" y1="50" x2="50" y2="17" stroke="#17a398" stroke-width="3" stroke-linecap="round"/><line x1="50" y1="50" x2="${(50+22*Math.sin(a)).toFixed(1)}" y2="${(50-22*Math.cos(a)).toFixed(1)}" stroke="#2b2118" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#2b2118"/></svg>`};
+const hours=ans=>{const s=new Set([ans]);while(s.size<4)s.add(R(1,12));return shuf([...s]).map(v=>({h:v+' giờ',v,txt:1}))};
 const row=(e,n,x=0)=>`<div class="frame">${Array.from({length:n},(_,i)=>`<span class="it${i>=n-x?' x':''}">${e}</span>`).join('')}</div>`;
 const nums=(ans,lo,hi,k=4)=>{const s=new Set([ans]);let g=0;while(s.size<k&&g++<80){const v=ans+R(-3,3);if(v>=lo&&v<=hi)s.add(v)}return shuf([...s]).map(v=>({h:v,v}))};
 
@@ -195,21 +233,98 @@ const TOPICS=[
   o:nums(ans,0,M),a:ans,h:`Có ${n} chấm, đã tô màu ${a} chấm. Con đếm số chấm chưa tô nhé.`}}},
 {id:'shape',name:'Hình học',sub:'Tròn, vuông, tam giác, chữ nhật',art:'▲ ● ■',col:'var(--bl)',tip:'Bố mẹ: chỉ cho bé các hình quanh nhà: đồng hồ hình tròn, cửa sổ hình vuông, cửa ra vào hình chữ nhật.',
  gen(){const ks=Object.keys(SHAPES),k=pick(ks);
-  if(Math.random()<.5)return{t:'Đây là hình gì?',v:`<div class="shape">${svg(k,pick(COLS))}</div>`,o:shuf(ks).map(x=>({h:SHAPES[x],v:x,txt:1})),a:k,h:'Con đếm xem hình có mấy cạnh, mấy góc nhé. Hình tròn thì không có góc.'};
+  const r=Math.random();if(r<.33){const o=pick(OBJ);return{t:`${o[1][0].toUpperCase()+o[1].slice(1)} có dạng hình gì?`,v:`<div class="it" style="font-size:96px">${o[0]}</div>`,o:shuf(ks).map(x=>({h:SHAPES[x],v:x,txt:1})),a:o[2],h:'Con nhìn đường viền của đồ vật: tròn, có 3 cạnh hay 4 cạnh?'}}
+  if(r<.66)return{t:'Đây là hình gì?',v:`<div class="shape">${svg(k,pick(COLS))}</div>`,o:shuf(ks).map(x=>({h:SHAPES[x],v:x,txt:1})),a:k,h:'Con đếm xem hình có mấy cạnh, mấy góc nhé. Hình tròn thì không có góc.'};
   return{t:`Đâu là ${SHAPES[k].toLowerCase()}?`,v:'',o:shuf(ks).map(x=>({h:svg(x,pick(COLS)),v:x})),a:k,h:'Tam giác có 3 cạnh. Vuông có 4 cạnh bằng nhau. Chữ nhật có 2 cạnh dài, 2 cạnh ngắn.'}}},
 {id:'odd',name:'Khác nhóm',sub:'Tìm hình không cùng loại',art:'🐶🐱🚗',col:'var(--pk)',tip:'Bố mẹ: sau khi bé chọn, hỏi thêm "Vì sao con chọn hình này?" để bé tập giải thích.',
  gen(){const[g1,g2]=shuf(GROUPS).slice(0,2),three=shuf(g1[1]).slice(0,3),odd=pick(g2[1]);
   return{t:'Hình nào không cùng nhóm?',v:'',o:shuf([...three,odd]).map(x=>({h:x,v:x})),a:odd,h:`Có ba hình cùng là ${g1[0]}, còn một hình thì không.`}}},
 {id:'big',name:'Lớn nhất, bé nhất',sub:'Chọn số lớn nhất hoặc bé nhất',art:'3 8 5',col:'var(--ye)',ink:'#2b2118',tip:'Bố mẹ: khi đếm từ 0, số nào đọc sau cùng là số lớn nhất.',
  gen(){const k=M===5?3:4,arr=shuf(Array.from({length:M+1},(_,i)=>i)).slice(0,k),mx=Math.random()<.5,ans=mx?Math.max(...arr):Math.min(...arr);
-  return{t:`Số nào ${mx?'lớn nhất':'bé nhất'}?`,v:'',o:arr.map(v=>({h:v,v})),a:ans,h:mx?'Đếm từ 0 lên, số nào đến sau cùng là lớn nhất.':'Đếm từ 0 lên, số nào đến đầu tiên là bé nhất.'}}}
+  return{t:`Số nào ${mx?'lớn nhất':'bé nhất'}?`,v:'',o:arr.map(v=>({h:v,v})),a:ans,h:mx?'Đếm từ 0 lên, số nào đến sau cùng là lớn nhất.':'Đếm từ 0 lên, số nào đến đầu tiên là bé nhất.'}}},
+{id:'seqrule',name:'Quy luật dãy số',sub:'Dãy tăng, giảm 1, 2 hoặc 5 đơn vị',art:'2 4 6 ?',col:'var(--te)',tip:'Bố mẹ: hỏi bé "từ số này sang số kia tăng (giảm) mấy?" trước khi điền.',
+ gen(){const st=pick(M===5?[1]:M===10?[1,2,2]:[1,2,2,5]);let L=5;while(st*(L-1)>M)L--;const s0=R(0,M-st*(L-1)),down=Math.random()<.4;const arr=Array.from({length:L},(_,i)=>s0+i*st);if(down)arr.reverse();const mi=Math.random()<.5?L-1:R(1,L-1),ans=arr[mi];
+  return{t:'Tìm quy luật, điền số còn thiếu',s:`Điền số còn thiếu: ${arr.map((v,i)=>i===mi?'mấy':v).join(', ')}`,v:`<div class="tiles">${arr.map((v,i)=>i===mi?'<span class="qq">?</span>':`<span>${v}</span>`).join('')}</div>`,o:nums(ans,0,M),a:ans,h:`Xem hai số cạnh nhau hơn kém nhau mấy. Dãy này ${down?'giảm':'tăng'} dần đấy.`}}},
+{id:'sort',name:'Sắp xếp số',sub:'Bấm số theo thứ tự bé → lớn, lớn → bé',art:'3 5 7 9',col:'var(--bl)',tip:'Bố mẹ: hướng dẫn bé mỗi lần chỉ tìm số bé nhất (hoặc lớn nhất) trong các số còn lại.',
+ gen(){const k=M===5?3:4,arr=shuf(Array.from({length:M+1},(_,i)=>i)).slice(0,k),asc=Math.random()<.5,order=arr.slice().sort((x,y)=>asc?x-y:y-x);
+  return{t:`Bấm các số theo thứ tự từ ${asc?'bé đến lớn':'lớn đến bé'}`,v:`<div class="tiles">${order.map(()=>'<span class="slot"></span>').join('')}</div>`,o:arr.map(v=>({h:v,v})),order,a:null,h:asc?'Trong các số còn lại, con tìm số bé nhất nhé.':'Trong các số còn lại, con tìm số lớn nhất nhé.'}}},
+{id:'measure',name:'Dài ngắn, cao thấp',sub:'So sánh độ dài và chiều cao',art:'📏',col:'var(--pk)',tip:'Bố mẹ: cho bé so sánh bút, đũa thật trong nhà bằng cách đặt thẳng hàng một đầu.',
+ gen(){if(Math.random()<.55){const ps=shuf(PEN).slice(0,3),ls=shuf([3,4,5,6,7,8,9,10]).slice(0,3),lg=Math.random()<.5,ans=ls.indexOf(lg?Math.max(...ls):Math.min(...ls));
+   return{t:`Bút nào ${lg?'dài nhất':'ngắn nhất'}?`,v:`<div class="pens">${ps.map((p,i)=>`<div class="pen" style="width:${ls[i]*8.5}%;background:${p[0]}"></div>`).join('')}</div>`,o:ps.map((p,i)=>({h:`<span class="sw" style="background:${p[0]}"></span>Bút ${p[1]}`,l:'Bút '+p[1],v:i,txt:1})),a:ans,h:'Các bút đều bắt đầu thẳng hàng bên trái. Con nhìn đầu bút bên phải nhé.'}}
+  const p=shuf(NAMES).slice(0,3),c=[Math.random()<.5?`${p[0]} cao hơn ${p[1]}.`:`${p[1]} thấp hơn ${p[0]}.`,Math.random()<.5?`${p[1]} cao hơn ${p[2]}.`:`${p[2]} thấp hơn ${p[1]}.`],hi=Math.random()<.5;
+  return{t:`${shuf(c).join(' ')} Ai ${hi?'cao nhất':'thấp nhất'}?`,long:1,v:'',o:shuf(p).map(n=>({h:n,v:n,txt:1})),a:hi?p[0]:p[2],h:'Con xếp ba bạn đứng thành hàng theo lời kể, bạn cao đứng trước, rồi tìm nhé.'}}},
+{id:'oprule',name:'Quy luật phép tính',sub:'Nhìn các phép tính, đoán kết quả',art:'2+3 3+4',col:'var(--ye)',ink:'#2b2118',tip:'Bố mẹ: chỉ cho bé thấy số đầu tăng 1 thì kết quả cũng thay đổi theo.',
+ gen(){const F=[()=>{const b=R(1,Math.max(1,Math.floor(M/3))),s=R(0,M-b-3);return Array.from({length:4},(_,i)=>[`${s+i} + ${b}`,s+i+b])},()=>{const c=R(4,M),s=R(0,c-3);return Array.from({length:4},(_,i)=>[`${c} − ${s+i}`,c-s-i])}];
+  if(M>=10)F.push(()=>{const s=R(0,Math.floor((M-7)/2));return Array.from({length:4},(_,i)=>[`${s+i} + ${s+i+1}`,2*(s+i)+1])});
+  const rows=pick(F)(),ans=rows[3][1],rd=x=>x.replace('+','cộng').replace('−','trừ');
+  return{t:'Nhìn quy luật, điền kết quả còn thiếu',s:rows.slice(0,3).map(r=>`${rd(r[0])} bằng ${r[1]}`).join('. ')+`. Vậy ${rd(rows[3][0])} bằng mấy?`,v:`<div class="pm">${rows.map((r,i)=>`<div>${r[0]} = ${i===3?QB:r[1]}</div>`).join('')}</div>`,o:nums(ans,0,M),a:ans,h:'Kết quả các dòng trên mỗi lần tăng hay giảm mấy? Dòng cuối cũng theo quy luật đó.'}}},
+{id:'missing',name:'Số còn thiếu',sub:'5 + ? = 9,   ? − 3 = 5',art:'5+?=9',col:'var(--te)',tip:'Bố mẹ: dùng ngón tay hoặc que tính để bé đếm thêm từ số đã có đến kết quả.',
+ gen(){const k=R(0,M===5?3:4);let e,sp,ans,h;
+  if(k===0){const a=R(0,M-1),c=R(a+1,M);ans=c-a;e=`${a} + ${QB} = ${c}`;sp=`${a} cộng mấy bằng ${c}?`;h=`Từ ${a}, con đếm thêm đến ${c}. Đếm được mấy bước?`}
+  else if(k===1){const b=R(0,M-1),c=R(b+1,M);ans=c-b;e=`${QB} + ${b} = ${c}`;sp=`Mấy cộng ${b} bằng ${c}?`;h=`Lấy ${c} bớt đi ${b} xem còn mấy.`}
+  else if(k===2){const c=R(1,M);ans=R(1,c);const d=c-ans;e=`${c} − ${QB} = ${d}`;sp=`${c} trừ mấy bằng ${d}?`;h=`Từ ${d}, con đếm thêm đến ${c}.`}
+  else if(k===3){ans=R(2,M);const b=R(1,ans-1),d=ans-b;e=`${QB} − ${b} = ${d}`;sp=`Mấy trừ ${b} bằng ${d}?`;h=`Lấy ${d} cộng thêm ${b}.`}
+  else{const sum=R(3,M),a=R(1,sum-1),b=sum-a;let c=R(1,sum-1);if(c===a)c=b;ans=sum-c;e=`${a} + ${b} = ${c} + ${QB}`;sp=`${a} cộng ${b} bằng ${c} cộng mấy?`;h=`${a} + ${b} bằng ${sum}. Vậy ${c} cộng mấy bằng ${sum}?`}
+  return{t:'Điền số còn thiếu',s:sp,v:`<div class="eq">${e}</div>`,o:nums(ans,0,M),a:ans,h}}},
+{id:'sign',name:'Điền dấu + hay −',sub:'5 ? 3 = 8',art:'+ −',col:'var(--or)',tip:'Bố mẹ: kết quả lớn hơn số đầu là "thêm vào" (+), bé hơn là "bớt đi" (−).',
+ gen(){const p=Math.random()<.5;let a,b,c;if(p){a=R(1,M-1);b=R(1,M-a);c=a+b}else{a=R(2,M);b=R(1,a-1);c=a-b}
+  return{t:'Điền dấu + hay dấu −?',s:`${a}, mấy, ${b}, bằng ${c}. Chọn dấu cộng hay dấu trừ?`,v:`<div class="eq">${a} ${QB} ${b} = ${c}</div>`,o:[{h:'+',l:'cộng',v:'+'},{h:'−',l:'trừ',v:'-'}],a:p?'+':'-',h:p?`Kết quả ${c} lớn hơn ${a}, vậy là thêm vào.`:`Kết quả ${c} bé hơn ${a}, vậy là bớt đi.`}}},
+{id:'picmath',name:'Tính bằng hình ảnh',sub:'Giải chuỗi phép tính hình, tìm kết quả cuối',art:'🍎🍌🐟',col:'var(--pk)',tip:'Bố mẹ: giải từ trên xuống, mỗi dòng tìm ra giá trị một hình rồi viết số bên cạnh hình đó. Hình giống nhau luôn có cùng giá trị.',
+ gen(){const vmax=M===5?2:M===10?4:8,tr=[[0,0],[0,0,0]],L2=[[0,1],[1,1],[0,1,1],[1,0]],L3=[[1,2],[2,2],[1,-2],[2,1],[1,2,2]],Q3=[[0,1,2],[0,1,-2],[2,1,0],[1,2,2],[0,0,2],[1,-2,0]],Q2=[[1,1],[0,0,1],[1,0],[1,1,0],[0,1,1]];
+  const ev=(t,v)=>{let r=0;for(let i=0;i<t.length;i++){const s=t[i]<0?-1:1,x=v[Math.abs(t[i])];if(i===0)r=x;else r+=s*x;if(r<0)return -1}return r};
+  const key=t=>t.join();
+  for(let g=0;g<300;g++){const n=M===5?2:3,v=Array.from({length:n},()=>R(1,vmax));const lines=[pick(tr),pick(L2)];if(n===3)lines.push(pick(L3));const used=new Set(lines.map(key));const qs=(n===3?Q3:Q2).filter(t=>!used.has(key(t)));const qt=pick(qs);
+   const all=[...lines,qt];if(all.some(t=>{const r=ev(t,v);return r<0||r>M}))continue;
+   if(lines[0].length===3&&lines[1].length===3&&lines[2]&&lines[2].length===3)continue;
+   const it=shuf(THINGS).slice(0,n),ans=ev(qt,v),txt=t=>t.map((x,i)=>(i?(x<0?' − ':' + '):'')+it[Math.abs(x)][0]).join(''),say1=t=>t.map((x,i)=>(i?(x<0?' trừ ':' cộng '):'')+it[Math.abs(x)][1]).join('');
+   return{t:'Tìm kết quả phép tính cuối cùng',s:'Tìm kết quả phép tính cuối cùng. '+lines.map(t=>say1(t)+' bằng '+ev(t,v)).join('. ')+'. Vậy '+say1(qt)+' bằng mấy?',
+    v:`<div class="pm">${lines.map(t=>`<div>${txt(t)} = ${ev(t,v)}</div>`).join('')}<div class="pq">${txt(qt)} = ${QB}</div></div>`,o:nums(ans,0,M),a:ans,
+    h:`Giải từ trên xuống: dòng 1 tìm ra ${it[0][0]}, dòng 2 tìm ra ${it[1][0]}${n===3?`, dòng 3 tìm ra ${it[2][0]}`:''}. Rồi thay số vào dòng cuối.`}}
+  return{t:'Tìm kết quả phép tính cuối cùng',v:`<div class="pm"><div>🍎 + 🍎 = 2</div><div class="pq">🍎 = ${QB}</div></div>`,o:nums(1,0,M),a:1,h:'Chia 2 thành hai phần bằng nhau.'}}},
+{id:'shapecount',name:'Đếm hình',sub:'Đếm hình tròn, vuông, tam giác trong tranh',art:'▲▲ ●',col:'var(--te)',tip:'Bố mẹ: dạy bé đánh dấu (chỉ tay) hình đã đếm để không đếm lặp.',
+ gen(){const ks=Object.keys(SHAPES),k=pick(ks),n=R(1,Math.min(M,6)),ot=R(2,Math.min(5,12-n)),cells=shuf(Array.from({length:12},(_,i)=>i)).slice(0,n+ot);
+  const g=cells.map((c,i)=>{const kd=i<n?k:pick(ks.filter(z=>z!==k)),sc=R(50,64)/100;return `<g transform="translate(${(c%4)*100+R(6,30)} ${Math.floor(c/4)*100+R(6,30)}) scale(${sc})">${shapeG(kd,pick(COLS))}</g>`}).join('');
+  return{t:`Có bao nhiêu ${SHAPES[k].toLowerCase()}?`,v:`<svg class="scene" viewBox="0 0 400 300" aria-hidden="true">${g}</svg>`,o:nums(n,1,Math.max(M,6)),a:n,h:`Con chỉ tay vào từng ${SHAPES[k].toLowerCase()} và đếm, đừng đếm hình khác nhé.`}}},
+{id:'cond',name:'Đoán số',sub:'Số lớn hơn …, bé hơn …',art:'5 ? 7',col:'var(--ye)',ink:'#2b2118',tip:'Bố mẹ: viết các số ra giấy, cho bé gạch dần những số không thỏa điều kiện.',
+ gen(){if(M===5||Math.random()<.5){const a=R(0,M-2);return{t:`Số nào lớn hơn ${a} và bé hơn ${a+2}?`,v:`<div class="tiles"><span>${a}</span><span class="qq">?</span><span>${a+2}</span></div>`,o:nums(a+1,0,M),a:a+1,h:`Số đó đứng giữa ${a} và ${a+2} khi mình đếm.`}}
+  const a=R(0,M-3),ev=Math.random()<.5,ans=[a+1,a+2].find(x=>(x%2===0)===ev);
+  return{t:`Số nào lớn hơn ${a}, bé hơn ${a+3} và là số ${ev?'chẵn':'lẻ'}?`,v:`<div class="tiles"><span>${a}</span><span class="qq">?</span><span class="qq">?</span><span>${a+3}</span></div>`,o:nums(ans,0,M),a:ans,h:'Số chẵn: 0, 2, 4, 6, 8, 10… Số lẻ: 1, 3, 5, 7, 9…'}}},
+{id:'story',name:'Toán có lời văn',sub:'Thêm, bớt, nhiều hơn, ít hơn',art:'📕+📕',col:'var(--bl)',tip:'Bố mẹ: đọc chậm từng câu, hỏi bé "có thêm hay bớt đi?" rồi mới tính.',
+ gen(){const[n1,n2]=shuf(NAMES).slice(0,2),[w,e]=pick(STUFF),k=R(0,4);let t,v,ans,h;
+  if(k===0){const a=R(1,M-1),b=R(1,Math.min(5,M-a));ans=a+b;t=`${n1} có ${a} ${w}. Mẹ cho ${n1} thêm ${b} ${w}. Hỏi ${n1} có tất cả bao nhiêu ${w}?`;v=`<div class="plus">${row(e,a)}<span class="op">+</span>${row(e,b)}</div>`;h='Có thêm thì mình làm phép cộng: đếm tất cả.'}
+  else if(k===1){const a=R(2,M),b=R(1,Math.min(5,a-1));ans=a-b;t=`Trên bàn có ${a} ${w}. ${n1} lấy đi ${b} ${w}. Hỏi trên bàn còn lại bao nhiêu ${w}?`;v=row(e,a,b);h='Lấy đi thì mình làm phép trừ: đếm những cái còn lại.'}
+  else if(k===2){const a=R(1,M-1),b=R(1,Math.min(4,M-a));ans=a+b;t=`${n1} có ${a} ${w}. ${n2} có nhiều hơn ${n1} ${b} ${w}. Hỏi ${n2} có bao nhiêu ${w}?`;v=`<div class="story"><div><b>${n1}</b>${row(e,a)}</div><div><b>${n2}</b>${row(e,a)}<span class="more">+ ${b}</span></div></div>`;h=`Nhiều hơn ${b} nghĩa là có bằng ${n1} rồi thêm ${b} nữa.`}
+  else if(k===3){const a=R(2,M),b=R(1,Math.min(4,a-1));ans=a-b;t=`${n1} có ${a} ${w}. ${n2} có ít hơn ${n1} ${b} ${w}. Hỏi ${n2} có bao nhiêu ${w}?`;v=`<div class="story"><div><b>${n1}</b>${row(e,a)}</div><div><b>${n2}</b>${row(e,a,b)}</div></div>`;h=`Ít hơn ${b} nghĩa là bớt đi ${b} so với ${n1}.`}
+  else{const a=R(1,M-1),b=R(1,M-a);ans=a+b;t=`${n1} có ${a} ${w}, ${n2} có ${b} ${w}. Hỏi cả hai bạn có bao nhiêu ${w}?`;v=`<div class="story"><div><b>${n1}</b>${row(e,a)}</div><div><b>${n2}</b>${row(e,b)}</div></div>`;h='Cả hai bạn thì gộp lại: đếm tất cả.'}
+  return{t,long:1,v,o:nums(ans,0,M),a:ans,h}}},
+{id:'clock',name:'Thời gian',sub:'Xem giờ, trước và sau',art:'🕗',col:'var(--or)',tip:'Bố mẹ: cho bé xem đồng hồ thật mỗi khi đến giờ ăn, giờ ngủ.',
+ gen(){const k=R(0,2),hh=R(1,12);
+  if(k===0)return{t:'Đồng hồ chỉ mấy giờ?',v:clock(hh),o:hours(hh),a:hh,h:'Kim dài chỉ số 12, kim ngắn chỉ vào số nào thì là mấy giờ.'};
+  if(k===1){const d=R(1,3),ans=(hh+d-1)%12+1;return{t:`Đồng hồ chỉ ${hh} giờ. Sau ${d} giờ nữa là mấy giờ?`,v:clock(hh),o:hours(ans),a:ans,h:`Từ ${hh} giờ, con đếm thêm ${d} nữa.`}}
+  const[p,q]=shuf(DAY).slice(0,2),bf=Math.random()<.5,ans=(p[1]<q[1])===bf?p[0]:q[0],lb=x=>x[1]>12?`${x[1]-12} giờ ${x[1]>=18?'tối':'chiều'}`:`${x[1]} giờ ${x[1]<11?'sáng':'trưa'}`;
+  return{t:`Bé ${p[0]} lúc ${lb(p)}, ${q[0]} lúc ${lb(q)}. Việc nào làm ${bf?'trước':'sau'}?`,long:1,v:`<div class="clocks">${[p,q].map(x=>`<figure>${clock(x[1]%12||12)}<figcaption>${x[0]}</figcaption></figure>`).join('')}</div>`,o:[{h:p[0],v:p[0],txt:1},{h:q[0],v:q[0],txt:1}],a:ans,h:'Trong một ngày: sáng, rồi trưa, chiều, tối. Giờ nào sớm hơn thì làm trước.'}}},
+{id:'position',name:'Vị trí, xếp hàng',sub:'Đứng trước, đứng sau, thứ mấy',art:'🚩🐱🐶',col:'var(--te)',tip:'Bố mẹ: cho cả nhà xếp hàng thật, hỏi bé ai đứng trước, ai đứng sau.',
+ gen(){if(Math.random()<.6){const q=shuf(ANIM).slice(0,M===5?4:5),k=R(0,2);let t,ans,h;
+   if(k===0){ans=R(0,q.length-1);t=`Bạn nào đứng thứ ${ORD[ans]} tính từ lá cờ?`;h='Đếm từ phía lá cờ nhé: thứ nhất, thứ hai, thứ ba…'}
+   else if(k===1){const i=R(0,q.length-2);ans=i+1;t=`Bạn nào đứng ngay sau ${q[i][1]}?`;h=`Tìm ${q[i][1]}, rồi nhìn bạn đứng ngay phía sau (xa lá cờ hơn).`}
+   else{const i=R(1,q.length-1);ans=i-1;t=`Bạn nào đứng ngay trước ${q[i][1]}?`;h=`Tìm ${q[i][1]}, rồi nhìn bạn đứng ngay phía trước (gần lá cờ hơn).`}
+   return{t,v:`<div class="queue"><span class="flag">🚩</span>${q.map(x=>`<span><i>${x[0]}</i><small>${x[1]}</small></span>`).join('')}</div>`,o:q.map((x,i)=>({h:x[0],l:x[1],v:i})),a:ans,h}}
+  const p=shuf(ANIM).slice(0,3),c=[Math.random()<.5?`${p[0][1]} đứng trước ${p[1][1]}.`:`${p[1][1]} đứng sau ${p[0][1]}.`,Math.random()<.5?`${p[1][1]} đứng trước ${p[2][1]}.`:`${p[2][1]} đứng sau ${p[1][1]}.`],k=R(0,2);
+  return{t:`Ba bạn xếp hàng. ${shuf(c).join(' ')} Hỏi bạn nào đứng ${['đầu hàng','ở giữa','cuối hàng'][k]}?`,long:1,v:'',o:shuf(p).map(x=>({h:`${x[0]} ${x[1]}`,l:x[1],v:x[1],txt:1})),a:p[k][1],h:'Con xếp thử ba bạn theo lời kể: ai trước, ai sau, rồi tìm nhé.'}}},
+{id:'logic',name:'Thử thách logic',sub:'Suy luận ai có đồ chơi gì',art:'🤔',col:'var(--pk)',tip:'Bố mẹ: dạng khó nhất. Cho bé loại trừ dần: bạn này đã có rồi thì bạn kia không thể có.',
+ gen(){const kids=shuf(NAMES).slice(0,3),toys=shuf(TOYS).slice(0,3),a=R(0,2),[b,c]=shuf([0,1,2].filter(i=>i!==a)),x=pick([b,c]);
+  return{t:`${kids[0]}, ${kids[1]} và ${kids[2]}, mỗi bạn có một đồ chơi: ${toys.map(z=>z[1]).join(', ')}. ${kids[a]} có ${toys[a][1]}. ${kids[b]} không có ${toys[c][1]}. Hỏi ${kids[x]} có đồ chơi gì?`,long:1,
+  v:`<div class="kids">${kids.map((k,i)=>`<span><b>${k}</b><i>${i===a?toys[a][0]:'❔'}</i></span>`).join('')}</div>`,o:shuf(toys.map((z,i)=>({h:`${z[0]} ${z[1]}`,l:z[1],v:i,txt:1}))),a:x,h:`${kids[a]} đã có ${toys[a][1]} rồi. ${kids[b]} không có ${toys[c][1]}, vậy ${kids[b]} có đồ chơi nào còn lại?`}}}
+
 ];
 
-$('#topics').innerHTML=TOPICS.map((t,i)=>`<button class="topic" data-i="${i}"><div class="art" style="background:${t.col};color:${t.ink||'#fff'}">${t.art}</div><div class="tx"><b>${t.name}</b><small>${t.sub}</small></div></button>`).join('');
+const SECS=[['Số và đếm',['count','seq','bond','cond']],['So sánh và sắp xếp',['more','compare','big','sort','measure']],['Quy luật',['pattern','seqrule','oprule']],['Cộng, trừ',['add','missing','sign','picmath']],['Hình học',['shape','shapecount','odd']],['Toán thực tế và logic',['story','clock','position','logic']]];
+const card=t=>`<button class="topic" data-id="${t.id}"><div class="art" style="background:${t.col};color:${t.ink||'#fff'}">${t.art}</div><div class="tx"><b>${t.name}</b><small>${t.sub}</small></div></button>`;
+$('#topics').innerHTML=SECS.map(([n,ids])=>`<section class="sec"><h2>${n}</h2><div class="grid">${ids.map(id=>card(TOPICS.find(t=>t.id===id))).join('')}</div></section>`).join('');
 
 let voice=null;const pv=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}};
 try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
-const say=t=>{if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const say=(t,f)=>{if(!sound&&!f)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
 let ac=null;const tone=(f,d,w='sine',t0=0)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+t0;o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
 const yay=()=>{if(!sound)return;[523,659,784].forEach((f,i)=>tone(f,.25,'triangle',i*.09))};
 const nope=()=>{if(!sound)return;tone(220,.25,'square')};
@@ -217,36 +332,40 @@ const nope=()=>{if(!sound)return;tone(220,.25,'square')};
 const S={pool:null,qi:0,stars:0,tries:0,q:null,res:[],last:''};
 const PRAISE=['Giỏi quá!','Đúng rồi!','Tuyệt vời!','Con làm tốt lắm!','Chính xác!'];
 
-function setLv(v){M=v;store.set('lv',v);$('#lv5').setAttribute('aria-pressed',v===5);$('#lv10').setAttribute('aria-pressed',v===10)}
-function setSnd(v){sound=v;store.set('snd',v);const b=$('#snd');b.setAttribute('aria-pressed',v);b.textContent=v?'🔊 Đọc câu hỏi: Bật':'🔇 Đọc câu hỏi: Tắt';if(!v)try{speechSynthesis.cancel()}catch(e){}}
+function setLv(v){M=v;store.set('lv',v);$('#lv5').setAttribute('aria-pressed',v===5);$('#lv10').setAttribute('aria-pressed',v===10);$('#lv20').setAttribute('aria-pressed',v===20)}
+function setSnd(v){sound=v;store.set('snd',v);const b=$('#snd');b.setAttribute('aria-pressed',v);b.textContent=v?'🔊 Âm thanh: Bật':'🔇 Âm thanh: Tắt';if(!v)try{speechSynthesis.cancel()}catch(e){}}
 function showTotal(){$('#total').textContent='⭐ '+total}
 function view(id){['home','play','end'].forEach(x=>$('#'+x).hidden=x!==id);window.scrollTo(0,0)}
 
 function start(pool){S.pool=pool;S.qi=0;S.stars=0;S.res=[];view('play');ask()}
 function ask(){
   let t,q,g=0;do{t=pick(S.pool);q=t.gen();g++}while(q.t+JSON.stringify(q.a)===S.last&&g<10);
-  S.last=q.t+JSON.stringify(q.a);S.q=q;S.tries=0;
+  S.last=q.t+JSON.stringify(q.a);S.q=q;S.tries=0;q.pos=0;$('#card').classList.toggle('long',!!q.long);
   $('#qt').textContent=q.t;$('#vis').innerHTML=q.v;$('#vis').hidden=!q.v;
-  $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt${o.txt?' txt':''}" data-i="${i}" aria-label="${typeof o.h==='string'&&o.h.startsWith('<svg')?SHAPES[o.v]:o.h}">${o.h}</button>`).join('');
+  $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt${o.txt?' txt':''}" data-i="${i}" aria-label="${o.l||String(o.h).replace(/<[^>]+>/g,'').trim()||SHAPES[o.v]||''}">${o.h}</button>`).join('');
   $('#fb').textContent='';$('#fb').className='fb';$('#next').hidden=true;
   $('#tip').textContent=t.tip+(S.pool.length>1?` (Dạng bài: ${t.name})`:'');
-  dots();say(q.s||q.t);
+  dots();
 }
 function dots(){$('#dots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${S.res[i]===1?'ok':S.res[i]===0?'miss':''}${i===S.qi?' cur':''}"></i>`).join('')}
 function boom(){const b=document.createElement('div');b.className='boom';b.innerHTML=Array.from({length:18},()=>`<i style="background:${pick(COLS)};--x:${R(-180,180)}px;--y:${R(-160,90)}px"></i>`).join('');$('#card').appendChild(b);setTimeout(()=>b.remove(),1000)}
 function choose(btn){
-  const o=S.q.o[+btn.dataset.i];
-  if(o.v===S.q.a){
-    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);btn.classList.add('good');
-    const first=S.tries===0;if(first){S.stars++;total++;store.set('stars',total);showTotal()}
-    S.res[S.qi]=first?1:0;dots();yay();boom();
-    const p=pick(PRAISE);$('#fb').textContent=(first?'⭐ ':'')+p;$('#fb').className='fb yes';say(p);
-    $('#next').hidden=false;$('#next').focus({preventScroll:true});
-  }else{
-    S.tries++;btn.disabled=true;btn.classList.add('bad');nope();
-    $('#fb').textContent='Thử lại nhé! '+S.q.h;$('#fb').className='fb hint';say('Thử lại nhé. '+S.q.h);
+  const q=S.q,o=q.o[+btn.dataset.i];
+  if(q.order){
+    if(o.v===q.order[q.pos]){btn.disabled=true;btn.classList.add('good');const sl=document.querySelectorAll('.slot')[q.pos];sl.textContent=o.v;sl.classList.add('on');q.pos++;if(q.pos<q.order.length){if(sound)tone(660,.12,'triangle');return}return win(btn)}
+    btn.classList.remove('wig');void btn.offsetWidth;btn.classList.add('wig');return miss();
   }
+  if(o.v===q.a)return win(btn);
+  btn.disabled=true;btn.classList.add('bad');miss();
 }
+function win(btn){
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);btn.classList.add('good');
+  const first=S.tries===0;if(first){S.stars++;total++;store.set('stars',total);showTotal()}
+  S.res[S.qi]=first?1:0;dots();yay();boom();
+  const p=pick(PRAISE);$('#fb').textContent=(first?'⭐ ':'')+p;$('#fb').className='fb yes';say(p);
+  $('#next').hidden=false;$('#next').focus({preventScroll:true});
+}
+function miss(){S.tries++;nope();$('#fb').textContent='Thử lại nhé! '+S.q.h;$('#fb').className='fb hint';say('Thử lại nhé. '+S.q.h)}
 function next(){S.qi++;if(S.qi>=10)return finish();ask()}
 function finish(){
   const n=S.stars;$('#endStars').textContent='⭐'.repeat(Math.max(1,Math.round(n/2)))||'⭐';
@@ -254,16 +373,17 @@ function finish(){
   $('#endT').textContent=h;$('#endP').textContent=p;view('end');yay();say(h+' '+p);
 }
 
-$('#topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(b)start([TOPICS[+b.dataset.i]])});
+$('#topics').addEventListener('click',e=>{const b=e.target.closest('.topic');if(b)start([TOPICS.find(t=>t.id===b.dataset.id)])});
 $('#mix').addEventListener('click',()=>start(TOPICS));
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)choose(b)});
 $('#next').addEventListener('click',next);
-$('#sayBtn').addEventListener('click',()=>{if(!sound)setSnd(true);say(S.q.s||S.q.t)});
+$('#sayBtn').addEventListener('click',()=>say(S.q.s||S.q.t,1));
 $('#back').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}view('home')});
 $('#again').addEventListener('click',()=>start(S.pool));
 $('#home2').addEventListener('click',()=>view('home'));
 $('#lv5').addEventListener('click',()=>setLv(5));
 $('#lv10').addEventListener('click',()=>setLv(10));
+$('#lv20').addEventListener('click',()=>setLv(20));
 $('#snd').addEventListener('click',()=>setSnd(!sound));
 setLv(M);setSnd(sound);showTotal();
 }
